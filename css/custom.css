@@ -32,8 +32,9 @@
   --btn-hover-color: var(--ui-accent-strong);
   --btn-color: #ffffff;
   --text-bg-hover: rgba(74, 108, 247, 0.75);
-  --light-grey: #eceff6;
-  --dark-grey: #c8cfdd;
+  /* 注意：不要覆盖 --light-grey / --dark-grey。
+     主题把它们当"文字颜色"用（#site-subtitle、#scroll-down、页脚、导航标题、分页），
+     深色模式下主题默认是 rgba(255,255,255,.7)；改成深色底纹色会让这些文字压在深色头图上直接看不见。 */
   --hr-border: #d8e0ff;
   --hr-before-color: var(--ui-accent);
   --search-bg: #f2f4fa;
@@ -57,8 +58,6 @@
   --btn-hover-color: #5b78ff;
   --btn-color: #ffffff;
   --text-bg-hover: rgba(74, 108, 247, 0.55);
-  --light-grey: #1e2734;
-  --dark-grey: #2a3444;
   --hr-border: rgba(74, 108, 247, 0.35);
   --hr-before-color: #6c8bff;
   --search-bg: #111827;
@@ -388,6 +387,24 @@ figure.highlight .line:hover {
   transition: color 0.25s ease;
 }
 
+/* 无封面的文章卡片：左侧加一条强调色描边，和侧栏卡片区分开层次。
+   用 :has() 精确命中"没有封面"的卡片；浏览器不支持时只是少一条线，不影响布局。 */
+.recent-post-item:has(.recent-post-info.no-cover) {
+  border-left: 3px solid rgba(74, 108, 247, 0.4);
+}
+
+.recent-post-item:has(.recent-post-info.no-cover):hover {
+  border-left-color: var(--ui-accent);
+}
+
+[data-theme='dark'] .recent-post-item:has(.recent-post-info.no-cover) {
+  border-left-color: rgba(139, 163, 255, 0.45);
+}
+
+[data-theme='dark'] .recent-post-item:has(.recent-post-info.no-cover):hover {
+  border-left-color: #8ba3ff;
+}
+
 /* ---------- 13. 表格斑马纹 ---------- */
 #article-container table tbody tr:nth-child(2n) {
   background-color: rgba(120, 138, 178, 0.06);
@@ -411,7 +428,62 @@ figure.highlight .code pre {
   scrollbar-color: rgba(255, 255, 255, 0.32) transparent;
 }
 
-/* ---------- 15. 滚动行为与打印 ---------- */
+/* ---------- 15. 版权卡描边与标签云对比度 ---------- */
+/* 主题用 --light-grey 给版权卡描边，恢复主题默认色后偏亮，这里收回成细边 */
+.post-copyright {
+  border-color: var(--ui-line);
+}
+
+[data-theme='dark'] .post-copyright {
+  border-color: rgba(230, 235, 245, 0.12);
+}
+
+/* 版权卡里的链接：主题默认 #99a9bf，白底只有 2.39:1，看不清 */
+.post-copyright a {
+  color: #3f5fe8;
+}
+
+[data-theme='dark'] .post-copyright a {
+  color: #8ba3ff;
+}
+
+/* 侧栏标签云：颜色是主题写在元素 inline style 上的 #999（白底 2.85:1），
+   只能用 !important 覆盖；对齐次要文字色 #64708a（4.64:1）。 */
+.card-tag-cloud a {
+  color: #64708a !important;
+}
+
+[data-theme='dark'] .card-tag-cloud a {
+  color: rgba(230, 235, 245, 0.62) !important;
+}
+
+/* 标签页云：主题是白字 + 每档不同底色，实测最低只有 2.31:1。
+   改成统一的强调色胶囊，明暗两套都过 4.5:1，也更符合"统一配色"。 */
+.tag-cloud-list a {
+  background: rgba(74, 108, 247, 0.1) !important;
+  color: #3f5fe8 !important;
+  border: 1px solid rgba(74, 108, 247, 0.22);
+}
+
+.tag-cloud-list a:hover {
+  background: var(--ui-accent) !important;
+  color: #ffffff !important;
+  border-color: var(--ui-accent);
+}
+
+[data-theme='dark'] .tag-cloud-list a {
+  background: rgba(139, 163, 255, 0.14) !important;
+  color: #8ba3ff !important;
+  border-color: rgba(139, 163, 255, 0.26);
+}
+
+[data-theme='dark'] .tag-cloud-list a:hover {
+  background: #3b56d6 !important;
+  color: #ffffff !important;
+  border-color: #3b56d6;
+}
+
+/* ---------- 16. 滚动行为与打印 ---------- */
 html {
   scroll-behavior: smooth;
 }
