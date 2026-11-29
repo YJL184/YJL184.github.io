@@ -9,7 +9,7 @@
 <meta property="article:author" content="Mr杨">
 <meta property="article:tag" content="计算机,编程,学习笔记,前端,后端,数据结构,算法,项目复盘,Hexo,博客">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://yjl184.github.io/img/avatar.svg"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://yjl184.github.io/404.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
+<meta name="twitter:image" content="https://yjl184.github.io/img/avatar.svg"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://yjl184.github.io/404.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
     (() => {
       
     const saveToLocal = {
@@ -239,4 +239,25 @@
   update()
 })()
 </script>
-</div></body></html>
+<script>
+(function () {
+  var TARGETS = [
+    ['busuanzi_value_site_uv', '.webinfo-item'],
+    ['busuanzi_value_site_pv', '.webinfo-item'],
+    ['busuanzi_value_page_pv', '.post-meta-pv-cv']
+  ]
+  TARGETS.forEach(function (t) {
+    var el = document.getElementById(t[0])
+    if (!el) return
+    var box = el.closest(t[1]) || el.parentElement
+    if (!box) return
+    var pending = function () {
+      return !!el.querySelector('.fa-spinner') || !(el.textContent || '').trim()
+    }
+    var sync = function () { box.style.display = pending() ? 'none' : '' }
+    setTimeout(sync, 6000)
+    new MutationObserver(sync).observe(el, { childList: true, subtree: true, characterData: true })
+  })
+})()
+</script>
+<script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
