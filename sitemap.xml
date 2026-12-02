@@ -12,6 +12,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
+    <loc>https://yjl184.github.io/link/</loc>
+    
+    <lastmod>2026-12-02</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  
+  <url>
     <loc>https://yjl184.github.io/2026/11/30/hexo-github-pages-pitfalls/</loc>
     
     <lastmod>2026-11-30</lastmod>
@@ -59,7 +68,7 @@
 
   <url>
     <loc>https://yjl184.github.io/posts/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -67,28 +76,28 @@
   
   <url>
     <loc>https://yjl184.github.io/tags/Hexo/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
   
   <url>
     <loc>https://yjl184.github.io/tags/%E5%BB%BA%E7%AB%99/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
   
   <url>
     <loc>https://yjl184.github.io/tags/GitHub-Pages/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
   
   <url>
     <loc>https://yjl184.github.io/tags/%E5%A4%A7%E5%AD%A6%E7%94%9F/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -97,14 +106,14 @@
   
   <url>
     <loc>https://yjl184.github.io/categories/%E5%BB%BA%E7%AB%99%E7%AC%94%E8%AE%B0/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
   
   <url>
     <loc>https://yjl184.github.io/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
