@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<search>
+  <entry>
+    <title>Hello World</title>
+    <url>/2026/11/19/hello-world/</url>
+    <content><![CDATA[<p>Welcome to <a href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a href="https://hexo.io/docs/">documentation</a> for more info. If you get any problems when using Hexo, you can find the answer in <a href="https://hexo.io/docs/troubleshooting.html">troubleshooting</a> or you can ask me on <a href="https://github.com/hexojs/hexo/issues">GitHub</a>.</p>
+<h2 id="Quick-Start"><a href="#Quick-Start" class="headerlink" title="Quick Start"></a>Quick Start</h2><h3 id="Create-a-new-post"><a href="#Create-a-new-post" class="headerlink" title="Create a new post"></a>Create a new post</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">$ hexo new <span class="string">&quot;My New Post&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>More info: <a href="https://hexo.io/docs/writing.html">Writing</a></p>
+<h3 id="Run-server"><a href="#Run-server" class="headerlink" title="Run server"></a>Run server</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">$ hexo server</span><br></pre></td></tr></table></figure>
+
+<p>More info: <a href="https://hexo.io/docs/server.html">Server</a></p>
+<h3 id="Generate-static-files"><a href="#Generate-static-files" class="headerlink" title="Generate static files"></a>Generate static files</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">$ hexo generate</span><br></pre></td></tr></table></figure>
+
+<p>More info: <a href="https://hexo.io/docs/generating.html">Generating</a></p>
+<h3 id="Deploy-to-remote-sites"><a href="#Deploy-to-remote-sites" class="headerlink" title="Deploy to remote sites"></a>Deploy to remote sites</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">$ hexo deploy</span><br></pre></td></tr></table></figure>
+
+<p>More info: <a href="https://hexo.io/docs/one-command-deployment.html">Deployment</a></p>
+]]></content>
+      <categories>
+        <category>建站笔记</category>
+      </categories>
+      <tags>
+        <tag>Hexo</tag>
+        <tag>建站</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>从零搭建个人博客：Hexo + GitHub Pages 踩坑实录</title>
+    <url>/2026/11/30/hexo-github-pages-pitfalls/</url>
+    <content><![CDATA[<p>最近终于把个人博客搭起来了，地址是 <a href="https://yjl184.github.io/">yjl184.github.io</a>。整个过程说长不长，但坑一个接一个——从权限报错、YAML 格式、网络连不上 GitHub，到最后发现是自己把用户名看错了一个字母。</p>
+<p>这篇文章把完整过程和踩过的坑记录下来，希望能帮到同样想建博客的同学。全程免费、不需要服务器，预计 30–60 分钟能搞定。</p>
+<span id="more"></span>
+
+<h2 id="这套方案到底划不划算"><a href="#这套方案到底划不划算" class="headerlink" title="这套方案到底划不划算"></a>这套方案到底划不划算</h2><p>先把账算清楚，省得你搭到一半才发现不合适。</p>
+<p><strong>你得到的：</strong></p>
+<ul>
+<li>一个自己的域名（<code>用户名.github.io</code>），GitHub 免费托管，无限流量</li>
+<li>文章用 Markdown 写，文件都在本地，随时能迁走</li>
+<li>顺带把 Git、命令行、YAML 这些绕不开的基础练了一遍</li>
+<li>没有服务器要维护，没有数据库要备份，也不会半夜被”服务挂了”叫醒</li>
+</ul>
+<p><strong>你要接受的代价：</strong></p>
+<table>
+<thead>
+<tr>
+<th>限制</th>
+<th>现实影响</th>
+<th>变通做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>没有后端</td>
+<td>评论、搜索、访问统计都得外挂第三方</td>
+<td>评论用 utterances（存 GitHub Issues）、搜索用 <code>hexo-generator-searchdb</code>、统计用不蒜子</td>
+</tr>
+<tr>
+<td>构建在本机</td>
+<td>换台电脑就没法发文章</td>
+<td>把源码推到私有仓库，或干脆接受”一台机器写”</td>
+</tr>
+<tr>
+<td>每次改动都要重新生成</td>
+<td>忘了 <code>hexo g -d</code> 就等于没改</td>
+<td>见文末「日常发布流程」</td>
+</tr>
+<tr>
+<td>静态站不跑逻辑</td>
+<td>做不到登录、投稿这类功能</td>
+<td>这种需求本来就不该用静态博客</td>
+</tr>
+</tbody></table>
+<p>对大学生写技术笔记来说，这些代价都不痛。<strong>真正的风险不是选错工具，是搭完了不写。</strong></p>
+<h2 id="准备环境"><a href="#准备环境" class="headerlink" title="准备环境"></a>准备环境</h2><p>先把几样工具装好：</p>
+<ul>
+<li>注册 <a href="https://github.com/">GitHub</a> 账号（有的跳过）</li>
+<li>安装 <a href="https://nodejs.org/">Node.js</a> LTS 版本（18 或 20 都行）</li>
+<li>安装 <a href="https://git-scm.com/downloads">Git</a></li>
+<li>安装编辑器 <a href="https://code.visualstudio.com/">VS Code</a>（可选但推荐）</li>
+</ul>
+<p>装完在终端验证一下：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">node -v        <span class="comment"># 显示 v18.x / v20.x 即可</span></span><br><span class="line">npm -v</span><br><span class="line">git --version</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>关于 Node 版本：Hexo 7.x 官方要求 Node ≥ 14，并不是”只能 18&#x2F;20”。我在 Node 22&#x2F;24 上也跑通了整站。<strong>但如果你遇到莫名其妙的报错，第一件事确实是换回 LTS 再试</strong>——这个排查顺序是对的，能省掉大量时间。</p>
+</blockquote>
+<h2 id="本地初始化"><a href="#本地初始化" class="headerlink" title="本地初始化"></a>本地初始化</h2><p><strong>第一步千万注意：不要在 <code>C:\Windows\System32</code> 下建项目！</strong> 那是 Windows 系统保护目录，没有写权限，会报 <code>EPERM: operation not permitted</code> 或 <code>Permission denied</code>。我一开始就栽在这里，还以为是 Hexo 装错了。每次新开 PowerShell，先执行：</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~</span><br><span class="line"><span class="built_in">pwd</span></span><br></pre></td></tr></table></figure>
+
+<p>看到路径变成 <code>C:\Users\你的用户名</code> 再往下走。然后依次：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">npm install -g hexo-cli        <span class="comment"># 全局安装 Hexo</span></span><br><span class="line">hexo init my-blog              <span class="comment"># 创建项目</span></span><br><span class="line"><span class="built_in">cd</span> my-blog</span><br><span class="line">npm install                    <span class="comment"># 安装依赖</span></span><br><span class="line">hexo s                         <span class="comment"># 本地启动</span></span><br></pre></td></tr></table></figure>
+
+<p>浏览器打开 <code>http://localhost:4000</code>，看到默认博客页面就成功了。按 <code>Ctrl+C</code> 停掉服务器继续下一步。</p>
+<blockquote>
+<p><strong><code>hexo s</code> 默认会把站点暴露到局域网。</strong> Hexo 的 <code>--ip</code> 参数默认是 <code>0.0.0.0</code>，意思是同一 Wi-Fi 下任何设备都能访问你的 <code>http://你的内网IP:4000</code>。自己家无所谓，在图书馆、宿舍、咖啡厅就有点尴尬了。加上 <code>-i 127.0.0.1</code> 只监听本机：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo s -i 127.0.0.1</span><br></pre></td></tr></table></figure>
+
+<p>我把 <code>package.json</code> 里的脚本改成了 <code>&quot;server&quot;: &quot;hexo server -i 127.0.0.1&quot;</code>，以后 <code>npm run server</code> 就不会再外泄。</p>
+</blockquote>
+<blockquote>
+<p>如果 <code>hexo init</code> 卡在 <code>Cloning hexo-starter...</code> 或报 <code>Connection was reset</code>，不用慌——国内连 GitHub 常见问题，Hexo 会自动用内置模板继续（<code>Copying data instead</code>），最后出现 <code>Good luck!</code> 就是成功。</p>
+</blockquote>
+<h2 id="换个主题（Butterfly）"><a href="#换个主题（Butterfly）" class="headerlink" title="换个主题（Butterfly）"></a>换个主题（Butterfly）</h2><p>默认主题比较简陋，推荐换成 Butterfly，功能全、美观、对中文友好。</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">npm install hexo-theme-butterfly --save</span><br><span class="line">npm install hexo-renderer-pug hexo-renderer-stylus --save</span><br></pre></td></tr></table></figure>
+
+<p>打开项目根目录的 <code>_config.yml</code>，把 <code>theme:</code> 那行改成：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">theme:</span> <span class="string">butterfly</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="这里有个我卡了很久的认知坑：主题配置到底放哪"><a href="#这里有个我卡了很久的认知坑：主题配置到底放哪" class="headerlink" title="这里有个我卡了很久的认知坑：主题配置到底放哪"></a>这里有个我卡了很久的认知坑：主题配置到底放哪</h3><p>网上一半的教程会让你把配置复制到 <code>source/_data/butterfly.yml</code>——<strong>这是 NexT 主题的老习惯，对 Butterfly 不生效</strong>。<code>source/_data/</code> 是给自定义数据用的（<code>site.data.xxx</code>），主题根本不读它。</p>
+<p>Butterfly 是 npm 包安装的，<strong>没有 <code>themes/butterfly/</code> 目录</strong>，它的配置按 Hexo 约定读项目根目录的 <code>_config.butterfly.yml</code>。所以正确做法是：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 把主题自带的默认配置复制到项目根目录</span></span><br><span class="line"><span class="built_in">cp</span> node_modules/hexo-theme-butterfly/_config.yml _config.butterfly.yml</span><br></pre></td></tr></table></figure>
+
+<p>改完之后你手上会有三份配置，优先级从低到高：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>要不要改</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>node_modules/hexo-theme-butterfly/_config.yml</code></td>
+<td>主题默认值，升级主题时会被覆盖</td>
+<td>❌ 别碰</td>
+</tr>
+<tr>
+<td><code>_config.butterfly.yml</code>（根目录）</td>
+<td>站点级主题配置，覆盖上面的默认值</td>
+<td>✅ 主要改这个</td>
+</tr>
+<tr>
+<td><code>_config.yml</code>（根目录）</td>
+<td>Hexo 主配置：标题、URL、permalink、部署</td>
+<td>✅ 改站点信息用这个</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>也就是说：<strong>改头像、导航、侧栏、配色，改 <code>_config.butterfly.yml</code>；改站点标题、作者、部署地址，改 <code>_config.yml</code>。</strong> 改主题目录里的原文件不生效（下次 <code>npm install</code> 还会被覆盖）。</p>
+</blockquote>
+<blockquote>
+<p>另一个高频坑是 YAML 语法：冒号后<strong>必须有一个空格</strong>（<code>title: 我的博客</code> ✅ &#x2F; <code>title:我的博客</code> ❌），层次缩进统一用空格不能用 Tab，冒号后面要写中文就加引号。写错会报 <code>FATAL: can not read a block mapping entry</code>。</p>
+</blockquote>
+<p>改完再 <code>hexo s</code>，确认主题生效。</p>
+<h2 id="写第一篇文章"><a href="#写第一篇文章" class="headerlink" title="写第一篇文章"></a>写第一篇文章</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo new <span class="string">&quot;我的第一篇文章&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>编辑 <code>source/_posts/我的第一篇文章.md</code>，用 Markdown 写作。开头有 front-matter：</p>
+<figure class="highlight markdown"><table><tr><td class="code"><pre><span class="line">---</span><br><span class="line">title: 我的第一篇文章</span><br><span class="line">date: 2026-11-16 20:00:00</span><br><span class="line">tags: [记录]</span><br><span class="line"><span class="section">categories: 随笔</span></span><br><span class="line"><span class="section">---</span></span><br><span class="line"></span><br><span class="line">正文从这里开始，支持 <span class="strong">**粗体**</span>、列表、代码块、图片等 Markdown 语法。</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>图片技巧</strong>：在 <code>_config.yml</code> 设置 <code>post_asset_folder: true</code>，之后 <code>hexo new</code> 会同时建一个同名文件夹，把图片放进去，用 Hexo 内置的 <code>asset_img</code> 标签引用（标签里写”文件名 + 说明”，用花括号百分号包起来），能避免路径错乱。也可以直接用相对路径 <code>![](图片名.png)</code>。</p>
+<p>顺带一提：这类花括号标签<strong>写在代码块里也照样会被解析执行</strong>，所以想展示标签本身长什么样，得用 <code>raw</code> 标签转义，否则构建会直接报错。</p>
+</blockquote>
+<blockquote>
+<p><strong>文件名会变成 URL。</strong> 默认 <code>permalink: :year/:month/:day/:title/</code> 里的 <code>:title</code> 取的是文件名。用中文文件名，URL 就会变成一长串 <code>%E4%BB%8E%E9%9B%B6...</code>。想分享时好看，就用英文文件名 + 中文标题：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo new hexo-github-pages-pitfalls</span><br><span class="line"><span class="comment"># 然后把 front-matter 里的 title 写成中文</span></span><br></pre></td></tr></table></figure>
+</blockquote>
+<h2 id="部署到-GitHub-Pages"><a href="#部署到-GitHub-Pages" class="headerlink" title="部署到 GitHub Pages"></a>部署到 GitHub Pages</h2><h3 id="建仓库"><a href="#建仓库" class="headerlink" title="建仓库"></a>建仓库</h3><p>在 GitHub 新建<strong>公开</strong>仓库，名称必须是 <code>你的用户名.github.io</code>——比如用户名是 <code>zhangsan</code>，仓库就叫 <code>zhangsan.github.io</code>。这是硬性规定，名字不对就一定 404。留空即可，什么都别加。</p>
+<h3 id="配置部署"><a href="#配置部署" class="headerlink" title="配置部署"></a>配置部署</h3><p>安装部署插件：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">npm install hexo-deployer-git --save</span><br></pre></td></tr></table></figure>
+
+<p>编辑 <code>_config.yml</code> 底部：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">url:</span> <span class="string">https://你的用户名.github.io</span></span><br><span class="line"><span class="attr">deploy:</span></span><br><span class="line">  <span class="attr">type:</span> <span class="string">git</span></span><br><span class="line">  <span class="attr">repo:</span> <span class="string">https://github.com/你的用户名/你的用户名.github.io.git</span></span><br><span class="line">  <span class="attr">branch:</span> <span class="string">main</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>这里我踩了整个过程中最隐蔽的一个坑：我把用户名 <code>YJL184</code> 看成了 <code>YIL184</code>（I 和 J 在截图里太像了），照着抄进配置，结果 GitHub 一直报 <code>Repository not found</code>。<strong>配置前一定要去 GitHub 地址栏或头像菜单核对清楚真实用户名</strong>，改的时候用编辑器的 <code>Ctrl+H</code> 全部替换，避免改漏。</p>
+</blockquote>
+<h3 id="用部署密钥，别用账号密钥（重要）"><a href="#用部署密钥，别用账号密钥（重要）" class="headerlink" title="用部署密钥，别用账号密钥（重要）"></a>用部署密钥，别用账号密钥（重要）</h3><p>如果你走 SSH 路线（下面会讲为什么国内经常必须走），一个很容易被忽略的问题是：<strong>默认用的 <code>~/.ssh/id_ed25519</code> 是账号级密钥，能推你名下所有仓库。</strong> 万一它泄露，影响面是整个账号。</p>
+<p>正确做法是给这一个仓库单独配一把 deploy key：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 1. 生成专用密钥（文件名按用途起，示例用占位）</span></span><br><span class="line">ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_deploy -N <span class="string">&quot;&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 复制公钥内容</span></span><br><span class="line"><span class="built_in">cat</span> ~/.ssh/id_ed25519_deploy.pub</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>这里的 <code>-N &quot;&quot;</code> 表示不设口令——因为要供自动部署使用，每次输口令不现实。<strong>但正因为没有口令，才更要把它的作用域限制到一个仓库</strong>：这就是上面那段”别用账号级密钥”的理由。口令保护的是”文件被拷走”，作用域保护的是”拷走之后能干什么”，后者对自动化的部署密钥更关键。</p>
+</blockquote>
+<p>然后去仓库 <strong>Settings → Deploy keys → Add deploy key</strong>，粘贴公钥，**务必勾选 <code>Allow write access</code>**（不勾只能读，部署会失败）。</p>
+<p>接着在 <code>~/.ssh/config</code> 里加一个别名，让部署固定用这把钥匙：</p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">Host github-blog</span><br><span class="line">  HostName ssh.github.com</span><br><span class="line">  Port 443</span><br><span class="line">  User git</span><br><span class="line">  IdentityFile ~/.ssh/id_ed25519_deploy</span><br><span class="line">  IdentitiesOnly yes</span><br></pre></td></tr></table></figure>
+
+<p>最后把部署地址换成这个别名：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">deploy:</span></span><br><span class="line">  <span class="attr">repo:</span> <span class="string">git@github-blog:你的用户名/你的用户名.github.io.git</span></span><br></pre></td></tr></table></figure>
+
+<p>这样即使这把钥匙被拷走，攻击者也只能动这一个仓库（而且里面只是构建出来的 HTML）。</p>
+<h3 id="一键部署"><a href="#一键部署" class="headerlink" title="一键部署"></a>一键部署</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo g -d</span><br></pre></td></tr></table></figure>
+
+<p>看到 <code>Deploy done: git</code> 就成功了。浏览器访问 <code>https://你的用户名.github.io</code>，首次部署可能要等 1–2 分钟。如果 404，去仓库 <strong>Settings → Pages → Build and deployment → Source</strong> 确认选的是 <code>main</code> 分支 &#x2F; <code>/(root)</code>。</p>
+<blockquote>
+<p>部署这一步我卡了最久：git 命令行连不上 GitHub（<code>Failed to connect to github.com port 443</code>），但网页能打开。这是因为浏览器和命令行走的是两套网络。国内的解法有三个，按省事程度排：</p>
+<ol>
+<li><strong>Watt Toolkit 加速</strong>：开「网络加速」勾选 GitHub → 一键加速，它改 hosts，git 也读 hosts，<code>hexo g -d</code> 就能通</li>
+<li><strong>配置 git 代理</strong>：<code>git config --global http.proxy http://127.0.0.1:7890</code>（有 Clash 等代理软件时）</li>
+<li><strong>SSH over 443</strong>：生成密钥加到 GitHub，再建 <code>.ssh/config</code> 指定走 443 端口（22 端口国内常被封），最后把 repo 改成 SSH 地址</li>
+</ol>
+</blockquote>
+<h2 id="上线后才发现的三个坑（进阶）"><a href="#上线后才发现的三个坑（进阶）" class="headerlink" title="上线后才发现的三个坑（进阶）"></a>上线后才发现的三个坑（进阶）</h2><p>前四个坑是建站时踩的，下面这三个是”网站已经能访问了”之后才暴露的。共同特点是：<strong>构建不报错，但结果是错的</strong>——比报错难查得多。</p>
+<h3 id="坑五：依赖装好了，主题功能却在静默失效"><a href="#坑五：依赖装好了，主题功能却在静默失效" class="headerlink" title="坑五：依赖装好了，主题功能却在静默失效"></a>坑五：依赖装好了，主题功能却在静默失效</h3><p>如果你用 pnpm 装依赖，构建日志里会混进这么一行：</p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">ERROR Script load failed: node_modules/hexo-theme-butterfly/scripts/common/postDesc.js</span><br><span class="line">Error: Cannot find module &#x27;hexo-util&#x27;</span><br></pre></td></tr></table></figure>
+
+<p>然后 <code>hexo g</code> 依然”成功”，页面也出得来——<strong>但文章摘要、相关推荐这类主题功能是坏的</strong>。原因：pnpm 默认用隔离布局，配合 Windows 的目录联接，主题脚本用裸模块名 <code>require(&#39;hexo-util&#39;)</code> 解析不到。</p>
+<p>解法是让 pnpm 用平坦布局。<strong>这里有个容易踩空的点</strong>：网上教程普遍让你在 <code>.npmrc</code> 里写 <code>node-linker=hoisted</code>，但 pnpm 10.15 起这类设置迁移到了 <code>pnpm-workspace.yaml</code>，我在 pnpm 11 上实测 <code>.npmrc</code> 的写法<strong>完全不生效</strong>（装完 <code>hexo-util</code> 依然不在顶层）。正确写法是在项目根目录建 <code>pnpm-workspace.yaml</code>：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">nodeLinker:</span> <span class="string">hoisted</span></span><br></pre></td></tr></table></figure>
+
+<p>重装依赖后依赖被提升到 <code>node_modules</code> 顶层，和 npm 安装效果一致。另外 <code>scripts/</code> 里自己的插件如果也 <code>require(&#39;hexo-util&#39;)</code>，建议顺手加个 try&#x2F;catch 退化实现——否则这个依赖一挂，构建会报 <code>unknown block tag</code>，错误信息完全指不到根因。</p>
+<p><strong>教训</strong>：构建成功 ≠ 构建正确。日志里的 <code>ERROR</code> 行哪怕后面是 <code>Generated: xx files</code>，也要回去看。</p>
+<h3 id="坑六：-nojekyll-加了却没生效"><a href="#坑六：-nojekyll-加了却没生效" class="headerlink" title="坑六：.nojekyll 加了却没生效"></a>坑六：<code>.nojekyll</code> 加了却没生效</h3><p>GitHub Pages 默认会对部署分支跑一遍 Jekyll。Jekyll 会跳过 <code>_</code> 开头的目录、忽略点文件，可能把你的产物改得面目全非。标准解法是放一个空的 <code>.nojekyll</code> 到站点根目录。</p>
+<p>但我放了两次都没用：</p>
+<ol>
+<li><strong>第一次</strong>：放在 <code>source/.nojekyll</code> —— Hexo 会忽略点开头的源文件，构建出来根本没有这个文件。改成用 generator 直接产出路由。</li>
+<li><strong>第二次</strong>：文件生成了，但部署分支里还是没有 —— <code>hexo-deployer-git</code> 默认 <code>ignore_hidden: true</code>，把 public 里的点文件全跳过了。要在 <code>_config.yml</code> 里加：</li>
+</ol>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">deploy:</span></span><br><span class="line">  <span class="attr">ignore_hidden:</span> <span class="literal">false</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>教训</strong>：部署链路上有两道”隐藏文件过滤”（Hexo 源文件、deployer 拷贝），任何一环都会让你以为加了其实没加。验证方法是直接看部署分支：<code>git -C .deploy_git ls-tree -r --name-only HEAD</code>。</p>
+<h3 id="坑七：改首页之后，sitemap-少了页面"><a href="#坑七：改首页之后，sitemap-少了页面" class="headerlink" title="坑七：改首页之后，sitemap 少了页面"></a>坑七：改首页之后，sitemap 少了页面</h3><p>我把首页从”文章列表”改成自定义门面（<code>index_generator.path: &#39;posts&#39;</code>，文章列表挪到 <code>/posts/</code>），结果 <code>sitemap.xml</code> 同时出现两个问题：站点根路径<strong>重复两次</strong>，而 <code>/posts/</code> <strong>完全缺失</strong>。</p>
+<p>原因是 <code>hexo-generator-sitemap</code> 从 <code>locals.posts + locals.pages</code> 收集 URL，而它的内置模板里还<strong>硬编码</strong>了一条站点根条目；<code>/posts/</code> 是 generator 产出的，不属于 posts 也不属于 pages，所以收不到。</p>
+<p>解法是用插件支持的模板扩展点，自己写一份模板：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">sitemap:</span></span><br><span class="line">  <span class="attr">path:</span> <span class="string">sitemap.xml</span></span><br><span class="line">  <span class="attr">template:</span> <span class="string">./sitemap-template.xml</span>   <span class="comment"># 去掉硬编码的根条目，补上 /posts/</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>教训</strong>：改了路由结构，一定要顺手检查 <code>sitemap.xml</code>、<code>robots.txt</code> 和导航链接。搜索引擎不会告诉你”少了一页”，它只是不收录。</p>
+<h2 id="常见问题排查"><a href="#常见问题排查" class="headerlink" title="常见问题排查"></a>常见问题排查</h2><p>按出问题的阶段分组，遇到时对照着查。</p>
+<h3 id="环境与命令"><a href="#环境与命令" class="headerlink" title="环境与命令"></a>环境与命令</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>EPERM: operation not permitted</code></td>
+<td>项目建在了受保护目录（如 <code>System32</code>）</td>
+<td><strong>换到用户目录</strong>（<code>C:\Users\你的用户名\</code>）重建，别用管理员权限硬扛</td>
+</tr>
+<tr>
+<td><code>hexo s</code> 报 Node 版本错误</td>
+<td>Node 版本不兼容</td>
+<td>换 Node 18&#x2F;20 LTS（Hexo 7 要求 ≥ 14）</td>
+</tr>
+<tr>
+<td>终端能上网，git 却连不上</td>
+<td>浏览器和命令行走不同网络</td>
+<td>见「一键部署」里的三个解法</td>
+</tr>
+<tr>
+<td><code>Failed to connect to github.com port 443</code></td>
+<td>国内网络连不上 GitHub</td>
+<td>Watt Toolkit &#x2F; git 代理 &#x2F; SSH over 443</td>
+</tr>
+<tr>
+<td><code>Repository not found</code></td>
+<td>用户名拼错，或 git 无登录凭证</td>
+<td>核对用户名；改用 SSH 密钥</td>
+</tr>
+<tr>
+<td>SSH 报 <code>port 22: Connection refused</code></td>
+<td>22 端口被封，config 未生效</td>
+<td><code>.ssh/config</code> 里走 443 端口</td>
+</tr>
+</tbody></table>
+<h3 id="构建与主题"><a href="#构建与主题" class="headerlink" title="构建与主题"></a>构建与主题</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FATAL: can not read a block mapping entry</code></td>
+<td>冒号后缺空格 &#x2F; 用了中文标点 &#x2F; Tab 缩进</td>
+<td>写成 <code>key: value</code>，冒号后有空格，缩进用空格</td>
+</tr>
+<tr>
+<td>主题样式全丢</td>
+<td>缺渲染器</td>
+<td>装 <code>hexo-renderer-pug</code> 和 <code>hexo-renderer-stylus</code></td>
+</tr>
+<tr>
+<td>改了主题配置没反应</td>
+<td>改的是 <code>node_modules</code> 里的默认配置</td>
+<td>改根目录 <code>_config.butterfly.yml</code></td>
+</tr>
+<tr>
+<td><code>Script load failed ... Cannot find module</code></td>
+<td>pnpm 隔离布局导致依赖解析失败</td>
+<td><code>.npmrc</code> 加 <code>node-linker=hoisted</code> 后重装</td>
+</tr>
+<tr>
+<td>构建成功但功能不对</td>
+<td>没看日志里的 ERROR</td>
+<td>全文搜 <code>ERROR</code> &#x2F; <code>FATAL</code>，别只看最后一行</td>
+</tr>
+</tbody></table>
+<h3 id="部署与显示"><a href="#部署与显示" class="headerlink" title="部署与显示"></a>部署与显示</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>部署后 404</td>
+<td>仓库名不对 &#x2F; Pages 分支没选对</td>
+<td>仓库名必须 <code>用户名.github.io</code>，Source 选 <code>main</code> &#x2F; <code>(root)</code></td>
+</tr>
+<tr>
+<td>图片本地能看、线上挂</td>
+<td>路径问题</td>
+<td>开 <code>post_asset_folder</code>，用 <code>asset_img</code> 标签</td>
+</tr>
+<tr>
+<td><code>hexo d</code> 报权限错误</td>
+<td>Git 凭证问题</td>
+<td>装 Git Credential Manager，或改用 SSH + deploy key</td>
+</tr>
+<tr>
+<td><code>.nojekyll</code> 没进部署分支</td>
+<td>deployer 跳过隐藏文件</td>
+<td><code>deploy.ignore_hidden: false</code></td>
+</tr>
+<tr>
+<td>部署”成功”但页面没变</td>
+<td>CDN 缓存还没过期</td>
+<td>等 2–3 分钟再刷；改首页时尤其明显</td>
+</tr>
+<tr>
+<td><strong>改了信息、网站没变化</strong></td>
+<td><strong>最常见</strong>：只保存没重新部署</td>
+<td>改完必须 <code>hexo g -d</code>；本地 <code>hexo s</code> 的变化不算数；浏览器用无痕窗口排除缓存；还不行 <code>hexo clean &amp;&amp; hexo g -d</code></td>
+</tr>
+</tbody></table>
+<h2 id="发布前花-30-秒确认这几件事"><a href="#发布前花-30-秒确认这几件事" class="headerlink" title="发布前花 30 秒确认这几件事"></a>发布前花 30 秒确认这几件事</h2><p>比出事后再查便宜得多：</p>
+<ol>
+<li><code>hexo g</code> 的日志里没有 <code>ERROR</code> &#x2F; <code>FATAL</code></li>
+<li>浏览器无痕窗口打开线上地址，不是 <code>localhost:4000</code></li>
+<li>手机上也打开看一眼——侧栏、代码块横向滚动经常只在窄屏出问题</li>
+<li>唯一改动是文章时，确认文章链接没变（<code>permalink</code> 别乱动，旧链接一改，外部分享全断）</li>
+<li>改了路由结构时，顺手访问 <code>/sitemap.xml</code>，确认页面数对得上</li>
+</ol>
+<h2 id="日常发布流程"><a href="#日常发布流程" class="headerlink" title="日常发布流程"></a>日常发布流程</h2><p>博客建好之后，日常就三条命令：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo new <span class="string">&quot;文章标题&quot;</span>     <span class="comment"># 新建文章</span></span><br><span class="line">hexo s                  <span class="comment"># 本地预览</span></span><br><span class="line">hexo g -d               <span class="comment"># 生成并部署（写完后常用这条）</span></span><br></pre></td></tr></table></figure>
+
+<p>记住一条核心原则：<strong>Hexo 是静态博客，网站显示的是生成后的静态文件，不是你编辑的源文件。</strong> 所以无论改名字、头像还是文章内容，改完都必须重新 <code>hexo g -d</code> 才会同步到线上，只保存不部署网站永远不会变——这是新手最容易踩的坑。</p>
+<h2 id="写在最后"><a href="#写在最后" class="headerlink" title="写在最后"></a>写在最后</h2><p>回头看，从权限报错到成功上线，一共解决了十几个问题：System32 权限、YAML 格式、Git 身份、网络连不上、22 端口被封、缓存不生效、用户名看错、依赖静默失效、<code>.nojekyll</code> 不生效、sitemap 缺页……</p>
+<p>这些坑每一个都是真实开发者会遇到的。趟过来的过程虽然折腾，但也确实学到了东西：**报错信息是最诚实的老师，而”构建成功”从来不代表”结果正确”**。</p>
+<p>如果你也想建个人博客，我的建议是：<strong>别在工具选择上纠结太久，先用 Hexo + GitHub Pages 上线，然后一篇一篇写下去。</strong> 重要的是开始写并坚持下去，而不是把博客搭得多炫酷。</p>
+]]></content>
+      <categories>
+        <category>技术笔记</category>
+      </categories>
+      <tags>
+        <tag>Hexo</tag>
+        <tag>建站</tag>
+        <tag>GitHub Pages</tag>
+        <tag>大学生</tag>
+      </tags>
+  </entry>
+</search>
